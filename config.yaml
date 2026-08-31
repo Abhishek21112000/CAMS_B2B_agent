@@ -1,0 +1,168 @@
+# ============================================================
+# Covasant Partner Outreach Agent — Configuration
+# ============================================================
+# Edit this file to tune search queries, partner criteria,
+# LLM settings, and email templates.
+# ============================================================
+
+# --- Tavily Search API settings (free tier: 1,000 credits/month) ---
+search:
+  # Queries to find Startup Partner candidates
+  startup_queries:
+    - "AI agent startup Series A vertical AI platform -blog -news -article site:.com"
+    - "agentic AI ISV startup enterprise copilot contact -blog -news"
+    - "AI-native startup building autonomous agents about us -news -blog"
+    - "vertical AI startup healthcare BFSI manufacturing \"contact us\" -news"
+
+  # Queries to find SI Partner candidates
+  si_queries:
+    - "AI consulting firm enterprise implementation services \"contact us\" -blog -news"
+    - "systems integrator AI digital transformation consulting -blog -news -article"
+    - "boutique AI consultancy healthcare BFSI manufacturing about us -blog"
+    - "enterprise AI implementation partner cloud migration contact -news"
+
+  # Max results per query (Tavily supports up to 20 per call)
+  max_results_per_query: 10
+
+  # Daily credit cap — agent stops before exceeding this (protects monthly budget)
+  daily_quota: 50
+
+  # Target number of new candidates per run
+  target_candidates: 10
+
+# --- Partner-track classification criteria ---
+partner_criteria:
+  startup:
+    # Positive signals that suggest a Startup Partner fit
+    keywords:
+      - "AI agent"
+      - "agentic"
+      - "copilot"
+      - "AI-native"
+      - "vertical AI"
+      - "ISV"
+      - "autonomous agent"
+      - "AI assistant"
+      - "generative AI startup"
+      - "LLM application"
+    signals:
+      - "seed"
+      - "Series A"
+      - "Series B"
+      - "startup"
+      - "early-stage"
+      - "founded 202"
+      - "pre-seed"
+      - "Y Combinator"
+      - "accelerator"
+    # Negative signals — skip if these dominate
+    anti_signals:
+      - "Fortune 500"
+      - "10000+ employees"
+      - "established 19"
+      - "publicly traded"
+
+  si:
+    keywords:
+      - "systems integrator"
+      - "AI consulting"
+      - "implementation partner"
+      - "digital transformation"
+      - "consulting firm"
+      - "professional services"
+      - "managed services"
+      - "IT consulting"
+      - "technology consulting"
+    signals:
+      - "BFSI"
+      - "healthcare"
+      - "manufacturing"
+      - "retail"
+      - "enterprise AI"
+      - "cloud migration"
+      - "data engineering"
+      - "MLOps"
+    anti_signals:
+      - "product company"
+      - "SaaS startup"
+      - "consumer app"
+
+# --- Local LLM settings (Ollama) ---
+llm:
+  endpoint: "http://localhost:11434"
+  model: "qwen3:8b"
+  temperature: 0.7
+  max_tokens: 1500
+  # Strip <think>...</think> reasoning tags from qwen3 output
+  strip_thinking: true
+
+# --- Email draft settings ---
+email:
+  sender_name: "Covasant Partner Development"
+  sender_email: "partners@covasant.com"
+
+  subject_templates:
+    startup: "Partner with Covasant — embed enterprise-grade agent governance into {company_name}"
+    si: "Deliver AI agent solutions with Covasant CAMS — {company_name} Partnership"
+
+  # CTA options the LLM can reference
+  cta_options:
+    - "Reply to this email to start a conversation"
+    - "Book a 15-minute intro call"
+    - "Reach out to partners@covasant.com"
+
+# --- Covasant platform context (used in LLM prompts) ---
+covasant:
+  company_name: "Covasant"
+  platform_name: "CAMS (Covasant Agent Management Suite)"
+  platform_url: "https://www.covasant.com/platform/agent-management-suite"
+  partner_email: "partners@covasant.com"
+
+  platform_summary: |
+    CAMS is an enterprise platform covering the full AI agent lifecycle:
+    - Agent Work Bench: No-code/pro-code environment for building agents, 
+      managing knowledge bases, MCP tools, and testing models in a playground.
+    - Multi-Agent Orchestration: Visual drag-and-drop canvas to connect agents 
+      into complex workflows, including third-party agents via A2A protocol.
+    - Agent Registry: Unified catalog for discovering, versioning, and deploying 
+      agents across GCP, AWS, Azure, and Databricks.
+    - AI Agent Control Tower: Real-time observability, cost monitoring, budget 
+      management, and LLM call logging.
+    Integrates natively with GCP, Azure, AWS, Databricks, and model providers 
+    including Anthropic, OpenAI, Google DeepMind, Meta, Mistral, and xAI.
+    ISO/IEC 42001:2023 certified. Enterprise governance: RBAC, ABAC, SSO, 
+    PII redaction, GDPR/HIPAA compliance, human-in-the-loop promotion gates.
+
+  startup_partner_benefits: |
+    - Discounted platform access to CAMS
+    - API and sandbox environment access
+    - Partner directory listing on Covasant's website
+    - Startup-to-enterprise client introductions
+    - Co-marketing opportunities
+    - Technical enablement and integration support
+
+  si_partner_benefits: |
+    - Co-sell and joint go-to-market programs
+    - Partner certification and enablement
+    - Priority technical support
+    - Access to Covasant's enterprise client pipeline
+    - Joint case studies and thought leadership
+    - Revenue sharing on CAMS deployments
+
+# --- Crawling / scraping settings ---
+crawling:
+  # Seconds to wait between HTTP requests to the same domain
+  request_delay: 2.0
+  # Request timeout in seconds
+  timeout: 15
+  # User-Agent string for HTTP requests
+  user_agent: "CovasantPartnerBot/1.0 (partnership outreach research; partners@covasant.com)"
+  # Pages to try fetching per candidate (relative to domain root)
+  target_pages:
+    - "/"
+    - "/about"
+    - "/about-us"
+    - "/contact"
+    - "/contact-us"
+    - "/company"
+    - "/team"
